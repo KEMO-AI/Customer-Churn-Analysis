@@ -1,0 +1,6 @@
+customer_segment,customers,pct_of_customers,avg_monthly_charges,avg_tenure_months,avg_value_score,avg_risk_score,churn_rate_pct
+Champions,1074,10.74,70.96,54.27,66.06,19.69,26.35
+At-Risk High Value,647,6.47,82.47,47.54,56.59,68.45,23.8
+Low Value Loyal,46,0.46,33.71,9.46,31.58,27.83,28.26
+Critical,3034,30.34,58.29,14.82,24.84,84.52,24.69
+Other,5199,51.99,65.58,29.6,48.23,54.07,25.43

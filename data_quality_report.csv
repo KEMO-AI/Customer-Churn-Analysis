@@ -1,0 +1,17 @@
+metric,before_cleaning,after_cleaning
+rows,10000,10000
+columns,12,15
+total_missing_values,491,0
+monthly_charges_missing,491,0
+tenure_months_unknown_text,100,0
+ages_100_or_more,50,0
+non_standard_gender_codes,200,0
+gender_unknown_category,56,56
+tenure_months_dtype,object,int64
+overall_quality_score,89.56,100.0
+quality_rating,Very Good,Excellent
+issues_flagged_by_analyzer,3,0
+score_completeness,99.59,100.0
+score_type_consistency,91.67,100.0
+score_outlier_quality,66.67,100.0
+score_categorical_consistency,88.89,100.0

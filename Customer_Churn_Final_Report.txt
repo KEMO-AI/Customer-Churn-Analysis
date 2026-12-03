@@ -1,0 +1,112 @@
+======================================================================
+CUSTOMER CHURN ANALYSIS - FINAL REPORT
+======================================================================
+
+1. EXECUTIVE SUMMARY
+----------------------------------------------------------------------
+- The dataset holds 10,000 synthetic customers; 25.2% churned (2,521 customers).
+- Initial data quality score: 89.6% (Very Good). After cleaning: 100.0% (Excellent).
+- Churn is almost the same for every contract, service and tenure group (largest gap 1.3 pp):
+  no churn driver can be identified in this dataset (churn was generated independently of other columns).
+- The cleaned data is analysis-ready; the segmentation is a heuristic that needs validation on real data.
+
+2. DATASET OVERVIEW
+----------------------------------------------------------------------
+- Original shape: 10,000 rows x 12 columns; final shape: 10,000 rows x 18 columns (new: tenure_segment, age_group, charge_segment, value_score, risk_score, customer_segment)
+- Average tenure 28.8 months; average monthly charge $64.89; average age 48.9.
+- Contract mix: Month-to-month 44.3%, One year 35.3%, Two year 20.3%
+- Internet service: Fiber optic 45.8%, DSL 38.9%, No 15.3%
+
+3. DATA QUALITY ASSESSMENT (original data)
+----------------------------------------------------------------------
+- Automated score: 89.6% - Very Good (3 issues flagged).
+- Missing monthly_charges: 491 (4.9%).
+- tenure_months stored as text with 100 'unknown' entries.
+- Implausible ages (>= 100): 50.
+- Non-standard gender codes (M / F / Unknown): 200.
+- Caveat: the automated score does not flag the age anomalies (0.5% < 5% threshold) or the
+  gender codes, so the 'Very Good' rating understates what had to be fixed.
+
+4. CLEANING ACTIONS AND BEFORE/AFTER VALIDATION
+----------------------------------------------------------------------
+  * tenure_months: object -> numeric; 100 non-numeric entries (e.g. 'unknown') converted to NaN (imputed in the next step)
+  * age: checked numeric type (int64 -> int64)
+  * monthly_charges: checked numeric type (float64 -> float64)
+  * total_charges: checked numeric type (float64 -> float64)
+  * Missing values BEFORE treatment: {'tenure_months': 100, 'monthly_charges': 491}
+  * monthly_charges: 491 missing values filled with mean = 64.90
+  * tenure_months: 100 missing values filled with median = 21.00
+  * Missing values AFTER treatment: 0 total
+  * age: IQR bounds [18.0, 90.0]; capped 0 low (to 21.0) and 50 high values (to 77.0)
+  * tenure_months: IQR bounds [-40.5, 91.5]; capped 0 low (to 2.0) and 475 high values (to 90.0)
+  * monthly_charges: IQR bounds [13.6, 116.3]; capped 51 low (to 32.6) and 53 high values (to 97.6)
+  * total_charges: IQR bounds [-2698.8, 5928.7]; capped 0 low (to 125.1) and 557 high values (to 5928.7)
+  * gender: 144 values standardized (M/F -> Male/Female); 56 'Unknown' kept as an explicit category
+  * contract_type: 0 values changed (whitespace/case check)
+  * internet_service: 0 values changed (whitespace/case check)
+  * phone_service: 0 values changed (whitespace/case check)
+  * multiple_lines: 0 values changed (whitespace/case check)
+  * online_security: 0 values changed (whitespace/case check)
+  * churn: 0 values changed (whitespace/case check)
+  * Created tenure_segment (0-12m, 13-24m, 25-48m, 49m+), age_group (18-24 ... 65+) and charge_segment (Low <50, Medium 50-80, High >=80)
+
+- Missing values (all columns): 491 -> 0
+- monthly_charges missing: 491 -> 0
+- Ages >= 100: 50 -> 0
+- Gender: 200 non-standard codes -> 0; 56 'Unknown' kept as an explicit category
+- Rows removed: 0
+
+5. KEY EDA FINDINGS
+----------------------------------------------------------------------
+- Churn rate range across groups (verified):
+  - contract_type: 24.8% to 26.1% (gap 1.3 pp)
+  - internet_service: 24.9% to 25.6% (gap 0.7 pp)
+  - phone_service: 25.1% to 25.6% (gap 0.4 pp)
+  - multiple_lines: 25.0% to 25.4% (gap 0.5 pp)
+  - online_security: 25.0% to 25.6% (gap 0.5 pp)
+  - tenure_segment: 24.5% to 25.7% (gap 1.1 pp)
+- Monthly charges and tenure are practically identical for churned and retained customers ($64.90 vs $64.89; 28.9 vs 28.8 months).
+- total_charges correlates strongly with tenure by construction (tenure x monthly charge).
+
+6. CUSTOMER CHURN STATISTICS
+----------------------------------------------------------------------
+- Churned: 2,521 of 10,000 (25.21%); retained: 7,479 (74.79%).
+- Monthly charges of churned customers (recurring-revenue proxy): $163,604 per month (25.2% of the monthly billing proxy).
+- Accumulated total_charges of churned customers (historical, NOT annual or future revenue): $4,674,779.
+- These are analytical proxies on synthetic data, not company financials.
+
+7. CUSTOMER SEGMENTATION RESULTS
+----------------------------------------------------------------------
+  - At-Risk High Value     647 customers ( 6.5%)  avg charge $82.47  avg tenure 47.5 m  churn 23.8%
+  - Champions            1,074 customers (10.7%)  avg charge $70.96  avg tenure 54.3 m  churn 26.4%
+  - Critical             3,034 customers (30.3%)  avg charge $58.29  avg tenure 14.8 m  churn 24.7%
+  - Low Value Loyal         46 customers ( 0.5%)  avg charge $33.71  avg tenure  9.5 m  churn 28.3%
+  - Other                5,199 customers (52.0%)  avg charge $65.58  avg tenure 29.6 m  churn 25.4%
+- Churn differs by only 4.5 pp across segments: the heuristic risk score does not separate churners here.
+
+8. POTENTIAL BUSINESS IMPLICATIONS
+----------------------------------------------------------------------
+- With real data, churn would be expected to differ by contract and tenure; this dataset shows no such pattern,
+  so any retention targeting based on it would be unfounded. No causal driver is claimed.
+- Data capture problems (missing charges, text in numeric fields, inconsistent codes) are real process
+  issues that would also distort billing and churn analysis in a production system.
+
+9. RECOMMENDED ACTIONS
+----------------------------------------------------------------------
+Supported by this analysis:
+  1. Add input validation at data entry (numeric tenure, gender list, age range, mandatory charges).
+  2. Track data quality (missing %, invalid values) as a recurring KPI.
+Require validation on real customer data before acting:
+  3. Re-run the churn drivers analysis on actual customer records.
+  4. Pilot retention offers (e.g. contract incentives for month-to-month customers) as controlled A/B tests;
+     measure real churn change and cost before calculating ROI.
+  5. Calibrate the risk score against observed churn before using the segments operationally.
+
+10. TECHNICAL ACHIEVEMENTS AND LIMITATIONS
+----------------------------------------------------------------------
+Achievements: full cleaning pipeline with audit log (types, imputation, outlier capping, standardization,
+  feature engineering), 5 EDA visual sets, value/risk scoring with np.select segmentation, exported CSVs.
+Limitations: synthetic data with churn independent of attributes; heuristic (not fitted) risk weights;
+  winsorization of total_charges/tenure changes their original relationship slightly;
+  'Unknown' gender kept rather than guessed; mean imputation for monthly_charges (as required) reduces variance slightly.
+======================================================================
